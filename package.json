@@ -6,6 +6,8 @@
   "scripts": {
     "generate:question-bank": "python scripts/generate_question_bank.py",
     "generate:explanations": "python scripts/generate_explanations.py",
+    "generate:past-exams": "python scripts/generate_past_exam_bank.py",
+    "generate:past-exam-ai": "python scripts/generate_past_exam_ai.py",
     "refresh:content": "npm run generate:question-bank",
     "dev": "vite",
     "build": "tsc -b && vite build",
