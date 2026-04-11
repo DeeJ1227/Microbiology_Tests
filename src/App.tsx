@@ -6,6 +6,8 @@ import { useQuestionBank } from './hooks/useQuestionBank'
 import { ChapterSelectionPage } from './pages/ChapterSelectionPage'
 import { IntroPage } from './pages/IntroPage'
 import { MistakesPage } from './pages/MistakesPage'
+import { PastExamPaperPage } from './pages/PastExamPaperPage'
+import { PastExamsPage } from './pages/PastExamsPage'
 import { PracticePage } from './pages/PracticePage'
 import { ResultsPage } from './pages/ResultsPage'
 
@@ -45,6 +47,8 @@ function App() {
         <Routes>
           <Route path="/" element={<IntroPage />} />
           <Route path="/chapters" element={<ChapterSelectionPage />} />
+          <Route path="/past-exams" element={<PastExamsPage />} />
+          <Route path="/past-exams/:examId" element={<PastExamPaperPage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/mistakes" element={<MistakesPage />} />
           <Route path="/results" element={<ResultsPage />} />

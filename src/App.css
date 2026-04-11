@@ -409,6 +409,12 @@ h2 {
   gap: 18px;
 }
 
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
 .chapter-card {
   width: 100%;
   text-align: left;
@@ -424,6 +430,17 @@ h2 {
     border-color 160ms ease,
     background-color 160ms ease,
     box-shadow 160ms ease;
+}
+
+.exam-card {
+  display: grid;
+  gap: 18px;
+  min-height: 280px;
+}
+
+.exam-card-body {
+  display: grid;
+  gap: 10px;
 }
 
 .chapter-card.is-selected {
@@ -759,6 +776,7 @@ code {
 
 @media (max-width: 1100px) {
   .feature-grid,
+  .exam-grid,
   .chapter-grid,
   .mistake-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -809,6 +827,7 @@ code {
   }
 
   .feature-grid,
+  .exam-grid,
   .chapter-grid,
   .timeline-grid,
   .result-grid,

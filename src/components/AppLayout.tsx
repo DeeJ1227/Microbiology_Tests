@@ -33,6 +33,9 @@ export function AppLayout({ children }: AppLayoutProps) {
           <NavLink className={getNavClassName} to="/chapters">
             章节
           </NavLink>
+          <NavLink className={getNavClassName} to="/past-exams">
+            真题
+          </NavLink>
           <NavLink className={getNavClassName} to="/practice">
             练习
           </NavLink>

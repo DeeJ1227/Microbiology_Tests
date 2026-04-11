@@ -37,8 +37,11 @@ export function IntroPage() {
               <Link className="primary-button" to="/chapters">
                 开始选章
               </Link>
+              <Link className="secondary-button" to="/past-exams">
+                历年真题
+              </Link>
               {session ? (
-                <Link className="secondary-button" to="/practice">
+                <Link className="ghost-button" to="/practice">
                   继续当前练习
                 </Link>
               ) : null}
@@ -88,6 +91,12 @@ export function IntroPage() {
 
         <article className="panel feature-card">
           <span className="eyebrow">03</span>
+          <h2>历年卷单独入口</h2>
+          <p>两套真题会按整张试卷保留原顺序展示，可直接按卷练习，不会和章节混在一起。</p>
+        </article>
+
+        <article className="panel feature-card">
+          <span className="eyebrow">04</span>
           <h2>错题自动沉淀</h2>
           <p>答错的题会自动进入本地错题本，可在手机上随时回看或单独再练。</p>
         </article>

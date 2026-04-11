@@ -68,3 +68,44 @@ export interface MistakeRecord {
   wrongCount: number
   lastAnsweredAt: string
 }
+
+export interface PastExamMatch {
+  type: 'exact' | 'high' | 'review' | 'none'
+  score: number
+  stemRatio: number
+  optionRatio: number
+  sourceQuestionId: string | null
+  sourceChapterId: number | null
+}
+
+export interface PastExamQuestion {
+  number: number
+  prompt: string
+  options: QuestionOption[]
+  answerKey: OptionKey | null
+  aiExplanation: AiExplanation | null
+  match: PastExamMatch
+}
+
+export interface PastExamSummary {
+  totalQuestions: number
+  autoFilled: number
+  exactMatches: number
+  highMatches: number
+  reviewMatches: number
+  unmatched: number
+}
+
+export interface PastExam {
+  id: string
+  title: string
+  sourcePdf: string
+  summary: PastExamSummary
+  questions: PastExamQuestion[]
+}
+
+export interface PastExamBank {
+  generatedAt: string
+  sourceQuestionBank: string
+  exams: PastExam[]
+}
