@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "generate:question-bank": "python scripts/generate_question_bank.py",
+    "generate:explanations": "python scripts/generate_explanations.py",
     "refresh:content": "npm run generate:question-bank",
     "dev": "vite",
     "build": "tsc -b && vite build",

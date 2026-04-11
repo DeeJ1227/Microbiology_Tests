@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { usePractice } from '../hooks/usePractice'
+import { getScopedQuestionCount } from '../lib/chapterScope'
 
 interface AppLayoutProps {
   children: ReactNode
@@ -9,7 +10,7 @@ interface AppLayoutProps {
 export function AppLayout({ children }: AppLayoutProps) {
   const { questionBank, session, mistakeRecords } = usePractice()
   const answeredCount = session?.answers.length ?? 0
-  const totalCount = session?.questionOrder.length ?? questionBank.totalQuestions
+  const totalCount = session?.questionOrder.length ?? getScopedQuestionCount(questionBank)
 
   return (
     <div className="app-shell">

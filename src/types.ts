@@ -23,6 +23,15 @@ export interface Question {
   sourcePdf: string
   sourcePage?: number
   hasFigure: boolean
+  aiExplanation?: AiExplanation
+}
+
+export interface AiExplanation {
+  model: string
+  generatedAt: string
+  explanation: string
+  optionExplanations: Partial<Record<OptionKey, string>>
+  confidence: 'high' | 'medium' | 'low'
 }
 
 export interface QuestionBank {

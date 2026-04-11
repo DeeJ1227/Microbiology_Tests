@@ -444,7 +444,8 @@ h2 {
 }
 
 .chapter-chip,
-.chapter-count {
+.chapter-count,
+.scope-badge {
   display: inline-flex;
   align-items: center;
   min-height: 34px;
@@ -461,6 +462,39 @@ h2 {
 .chapter-count {
   background: var(--teal-soft);
   color: var(--teal-deep);
+}
+
+.scope-note {
+  max-width: 780px;
+  margin-bottom: 18px;
+  color: var(--ink-soft);
+}
+
+.scope-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.scope-badge {
+  width: fit-content;
+  font-weight: 700;
+}
+
+.scope-both {
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+}
+
+.scope-current-only {
+  background: rgba(215, 125, 78, 0.18);
+  color: #8c4d29;
+}
+
+.scope-last-year-only {
+  background: rgba(84, 101, 107, 0.14);
+  color: var(--ink-soft);
 }
 
 code {
@@ -575,6 +609,25 @@ code {
 
 .answer-banner.is-visible {
   background: rgba(255, 255, 255, 0.88);
+}
+
+.explanation-panel {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(15, 106, 111, 0.16);
+  background: rgba(220, 238, 232, 0.52);
+}
+
+.option-explanation-list {
+  display: grid;
+  gap: 8px;
+}
+
+.explanation-panel small {
+  color: var(--ink-soft);
 }
 
 .practice-actions {

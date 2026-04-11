@@ -1,5 +1,11 @@
 import { useNavigate } from 'react-router-dom'
 import { usePractice } from '../hooks/usePractice'
+import {
+  getChapterScope,
+  getChapterScopeLabel,
+  getScopedChapters,
+  getScopedQuestionCount,
+} from '../lib/chapterScope'
 
 export function ChapterSelectionPage() {
   const {
@@ -10,8 +16,10 @@ export function ChapterSelectionPage() {
   } = usePractice()
   const navigate = useNavigate()
 
+  const scopedChapters = getScopedChapters(questionBank)
+  const scopedQuestionCount = getScopedQuestionCount(questionBank)
   const selectedSet = new Set(selectedChapterIds)
-  const selectedQuestionCount = questionBank.chapters.reduce(
+  const selectedQuestionCount = scopedChapters.reduce(
     (total, chapter) =>
       selectedSet.has(chapter.id) ? total + chapter.questionCount : total,
     0,
@@ -42,19 +50,17 @@ export function ChapterSelectionPage() {
         <div className="section-heading">
           <div>
             <span className="eyebrow">Chapter picker</span>
-            <h1>选择本轮练习章节</h1>
+            <h1>选择复习范围章节</h1>
           </div>
           <div className="toolbar-actions">
             <button
               className="ghost-button"
               onClick={() =>
-                setSelectedChapterIds(
-                  questionBank.chapters.map((chapter) => chapter.id),
-                )
+                setSelectedChapterIds(scopedChapters.map((chapter) => chapter.id))
               }
               type="button"
             >
-              全选
+              全选范围内章节
             </button>
             <button
               className="ghost-button"
@@ -66,7 +72,15 @@ export function ChapterSelectionPage() {
           </div>
         </div>
 
+        <p className="scope-note">
+          这里只保留“今年教学大纲”和“去年 PPT”两者的并集章节。标签会说明该章节是
+          “大纲 + 去年”、“仅今年大纲”还是“仅去年 PPT”。
+        </p>
+
         <div className="selection-summary">
+          <div className="summary-pill">
+            范围章节 <strong>{scopedChapters.length}</strong>
+          </div>
           <div className="summary-pill">
             已选章节 <strong>{selectedChapterIds.length}</strong>
           </div>
@@ -74,8 +88,14 @@ export function ChapterSelectionPage() {
             本轮题量 <strong>{selectedQuestionCount}</strong>
           </div>
           <div className="summary-pill">
-            题库总量 <strong>{questionBank.totalQuestions}</strong>
+            范围题量 <strong>{scopedQuestionCount}</strong>
           </div>
+        </div>
+
+        <div className="scope-legend">
+          <span className="scope-badge scope-both">大纲 + 去年</span>
+          <span className="scope-badge scope-current-only">仅今年大纲</span>
+          <span className="scope-badge scope-last-year-only">仅去年 PPT</span>
         </div>
 
         <div className="cta-row desktop-only">
@@ -91,8 +111,10 @@ export function ChapterSelectionPage() {
       </section>
 
       <section className="chapter-grid">
-        {questionBank.chapters.map((chapter) => {
+        {scopedChapters.map((chapter) => {
           const isSelected = selectedSet.has(chapter.id)
+          const scope = getChapterScope(chapter.id)
+          const scopeClassName = scope ? `scope-badge scope-${scope}` : 'scope-badge'
 
           return (
             <button
@@ -105,6 +127,8 @@ export function ChapterSelectionPage() {
                 <span className="chapter-chip">Chapter {chapter.id}</span>
                 <span className="chapter-count">{chapter.questionCount} 题</span>
               </div>
+
+              <span className={scopeClassName}>{getChapterScopeLabel(chapter.id)}</span>
 
               <h2>{chapter.title}</h2>
               <p>

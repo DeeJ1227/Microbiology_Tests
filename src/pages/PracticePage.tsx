@@ -30,6 +30,7 @@ export function PracticePage() {
 
   const currentQuestion = question
   const answer = findAnswer(practiceSession, currentQuestion.id)
+  const explanation = currentQuestion.aiExplanation
   const scoreSummary = getScoreSummary(practiceSession)
   const chapterLabel = questionBank.chapters.find(
     (chapter) => chapter.id === currentQuestion.chapterId,
@@ -146,6 +147,26 @@ export function PracticePage() {
               <p>
                 正确答案：{currentQuestion.answerKey}。你选择的是 {answer.selectedKey}。
               </p>
+              {explanation ? (
+                <div className="explanation-panel">
+                  <span className="eyebrow">AI 解析</span>
+                  <p>{explanation.explanation}</p>
+                  <div className="option-explanation-list">
+                    {currentQuestion.options.map((option) => (
+                      <p key={option.key}>
+                        <strong>{option.key}.</strong>
+                        {' '}
+                        {explanation.optionExplanations[option.key]}
+                      </p>
+                    ))}
+                  </div>
+                  <small>
+                    由 {explanation.model} 生成，可信度：{explanation.confidence}
+                  </small>
+                </div>
+              ) : (
+                <p>这道题暂时还没有生成 AI 解析。</p>
+              )}
               {isIncorrectAnswer ? (
                 <p>这道题已经加入错题本，你可以稍后在手机上单独重练。</p>
               ) : isInMistakes ? (

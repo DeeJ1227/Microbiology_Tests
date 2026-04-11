@@ -15,6 +15,7 @@ import type {
   Question,
   QuestionBank,
 } from '../types'
+import { isScopedChapterId } from '../lib/chapterScope'
 
 const SESSION_STORAGE_KEY = 'microbiology-mid-exam-session'
 const SELECTION_STORAGE_KEY = 'microbiology-mid-exam-selection'
@@ -195,8 +196,8 @@ function sanitizeSession(
   mistakeRecords: MistakeRecord[],
 ): PracticeSession | null {
   if (!session) {
-    return null
-  }
+      return null
+    }
 
   if (session.mode === 'mistakes') {
     const validQuestionIds = new Set(mistakeRecords.map((record) => record.questionId))
@@ -207,8 +208,10 @@ function sanitizeSession(
       Array.from(
         new Set(
           mistakeRecords
-            .map((record) => questionBank.questions.find((question) => question.id === record.questionId))
-            .filter((question): question is Question => Boolean(question))
+            .map((record) =>
+              questionBank.questions.find((question) => question.id === record.questionId),
+            )
+            .filter(isScopedQuestion)
             .map((question) => question.chapterId),
         ),
       ),
@@ -283,7 +286,7 @@ function sanitizeMistakes(
     .map((record) => {
       const question = questionLookup[record.questionId]
 
-      if (!question) {
+      if (!question || !isScopedChapterId(question.chapterId)) {
         return null
       }
 
@@ -364,4 +367,8 @@ function writeStoredValue(key: string, value: unknown) {
   } catch {
     window.localStorage.removeItem(key)
   }
+}
+
+function isScopedQuestion(question: Question | undefined): question is Question {
+  return Boolean(question && isScopedChapterId(question.chapterId))
 }

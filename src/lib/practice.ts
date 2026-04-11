@@ -6,12 +6,17 @@ import type {
   Question,
   QuestionBank,
 } from '../types'
+import { isScopedChapterId } from './chapterScope'
 
 export function normalizeChapterSelection(
   chapterIds: number[],
   questionBank: QuestionBank,
 ): number[] {
-  const allowed = new Set(questionBank.chapters.map((chapter) => chapter.id))
+  const allowed = new Set(
+    questionBank.chapters
+      .map((chapter) => chapter.id)
+      .filter((chapterId) => isScopedChapterId(chapterId)),
+  )
   const uniqueIds = Array.from(new Set(chapterIds))
 
   return uniqueIds
@@ -25,7 +30,7 @@ export function getPracticePool(
 ): Question[] {
   const selected = new Set(chapterIds)
   return questionBank.questions.filter((question) =>
-    selected.has(question.chapterId),
+    selected.has(question.chapterId) && isScopedChapterId(question.chapterId),
   )
 }
 
@@ -65,8 +70,10 @@ export function createMistakePracticeSession(
     Array.from(
       new Set(
         mistakeQuestionIds
-          .map((questionId) => questionBank.questions.find((question) => question.id === questionId))
-          .filter((question): question is Question => Boolean(question))
+          .map((questionId) =>
+            questionBank.questions.find((question) => question.id === questionId),
+          )
+          .filter(isScopedQuestion)
           .map((question) => question.chapterId),
       ),
     ),
@@ -172,4 +179,8 @@ function shuffleArray<T>(items: T[]): T[] {
   }
 
   return nextItems
+}
+
+function isScopedQuestion(question: Question | undefined): question is Question {
+  return Boolean(question && isScopedChapterId(question.chapterId))
 }
