@@ -16,8 +16,30 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 QUESTION_BANK_PATH = PROJECT_ROOT / "public" / "question-bank.json"
 DASHSCOPE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
-DEFAULT_MODEL = "qwen3.5-flash"
+DEFAULT_MODEL = "qwen3.5-122b-a10b"
 OPTION_KEYS = ("A", "B", "C", "D")
+SCOPED_CHAPTER_IDS = {
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    19,
+    20,
+    21,
+    22,
+    23,
+}
 
 
 def main() -> None:
@@ -33,6 +55,7 @@ def main() -> None:
     parser.add_argument("--sleep", type=float, default=0.35)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--all-chapters", action="store_true")
     args = parser.parse_args()
 
     api_key = get_dashscope_key()
@@ -48,15 +71,21 @@ def main() -> None:
     pending_questions = [
         question
         for question in bank["questions"]
+        if args.all_chapters or question["chapterId"] in SCOPED_CHAPTER_IDS
+    ]
+    pending_questions = [
+        question
+        for question in pending_questions
         if args.force or not question.get("aiExplanation")
     ]
 
     if args.limit is not None:
-      pending_questions = pending_questions[: args.limit]
+        pending_questions = pending_questions[: args.limit]
 
     print(
         f"Explanation generation target: {len(pending_questions)} questions "
-        f"(force={args.force}, model={args.model})."
+        f"(force={args.force}, model={args.model}, "
+        f"scope={'all' if args.all_chapters else 'scoped'})."
     )
 
     if args.dry_run:
@@ -64,11 +93,29 @@ def main() -> None:
             print(question["id"], question["prompt"])
         return
 
+    if not pending_questions:
+        print("No pending questions to process.")
+        return
+
     generated_count = 0
-    failed_ids: list[str] = []
+    processed_count = 0
+    failed_ids: set[str] = set()
+    started_at = time.perf_counter()
+    total_questions = len(pending_questions)
+    total_batches = len(list(chunked(pending_questions, args.batch_size)))
+
+    render_progress(
+        processed_count=processed_count,
+        total_questions=total_questions,
+        generated_count=generated_count,
+        failed_count=len(failed_ids),
+        current_batch=0,
+        total_batches=total_batches,
+        started_at=started_at,
+    )
 
     for batch_index, batch in enumerate(chunked(pending_questions, args.batch_size), start=1):
-        print(f"[batch {batch_index}] generating {len(batch)} explanations...")
+        print_progress_message(f"[batch {batch_index}] requesting {len(batch)} explanations...")
 
         try:
             explanations = request_batch_explanations(
@@ -78,7 +125,7 @@ def main() -> None:
                 questions=batch,
             )
         except Exception as batch_error:
-            print(f"[batch {batch_index}] batch failed: {batch_error}")
+            print_progress_message(f"[batch {batch_index}] batch failed: {batch_error}")
             explanations = request_questions_one_by_one(
                 api_key=api_key,
                 url=args.url,
@@ -95,7 +142,7 @@ def main() -> None:
             explanation = explanation_by_id.get(question["id"])
 
             if not explanation:
-                failed_ids.append(question["id"])
+                failed_ids.add(question["id"])
                 continue
 
             question["aiExplanation"] = {
@@ -107,17 +154,26 @@ def main() -> None:
             }
             generated_count += 1
 
+        processed_count += len(batch)
         write_question_bank(bank, output_path)
-        print(
-            f"[batch {batch_index}] saved. generated={generated_count}, failed={len(failed_ids)}"
+        render_progress(
+            processed_count=processed_count,
+            total_questions=total_questions,
+            generated_count=generated_count,
+            failed_count=len(failed_ids),
+            current_batch=batch_index,
+            total_batches=total_batches,
+            started_at=started_at,
         )
         time.sleep(args.sleep)
 
     if failed_ids:
+        print()
         print("Some questions failed and were left without explanations:")
-        for question_id in failed_ids:
+        for question_id in sorted(failed_ids):
             print(f"- {question_id}")
 
+    print()
     print(f"Done. Generated explanations: {generated_count}. Output: {output_path}")
 
 
@@ -165,7 +221,7 @@ def request_questions_one_by_one(
     url: str,
     model: str,
     questions: list[dict[str, Any]],
-    failed_ids: list[str],
+    failed_ids: set[str],
 ) -> list[dict[str, Any]]:
     explanations: list[dict[str, Any]] = []
 
@@ -181,8 +237,8 @@ def request_questions_one_by_one(
             )
             time.sleep(0.25)
         except Exception as question_error:
-            print(f"[{question['id']}] failed: {question_error}")
-            failed_ids.append(question["id"])
+            print_progress_message(f"[{question['id']}] failed: {question_error}")
+            failed_ids.add(question["id"])
 
     return explanations
 
@@ -258,21 +314,22 @@ def build_prompt(questions: list[dict[str, Any]]) -> str:
         )
 
     return (
-        "请为以下选择题生成中文解析。必须严格按给定 answerKey 解释，不要改答案。\n"
-        "输出 JSON 格式必须为：\n"
+        "Generate concise Chinese explanations for the multiple-choice questions below.\n"
+        "You must strictly follow the provided answerKey and never change the answer.\n"
+        "Return valid JSON in exactly this shape:\n"
         "{\n"
         '  "items": [\n'
         "    {\n"
-        '      "questionId": "原 questionId",\n'
-        '      "answerKey": "A|B|C|D，必须等于输入 answerKey",\n'
-        '      "explanation": "2-4 句中文解析，说明为什么正确答案成立",\n'
+        '      "questionId": "original questionId",\n'
+        '      "answerKey": "A|B|C|D and it must equal the input answerKey",\n'
+        '      "explanation": "2-4 Chinese sentences explaining why the correct answer is right",\n'
         '      "optionExplanations": {"A": "...", "B": "...", "C": "...", "D": "..."},\n'
         '      "confidence": "high|medium|low"\n'
         "    }\n"
         "  ]\n"
         "}\n"
-        "不要输出 Markdown，不要输出额外说明。\n\n"
-        f"题目：{json.dumps(compact_questions, ensure_ascii=False)}"
+        "Do not output Markdown. Do not output any extra text.\n\n"
+        f"Questions: {json.dumps(compact_questions, ensure_ascii=False)}"
     )
 
 
@@ -361,6 +418,57 @@ def chunked(items: list[dict[str, Any]], size: int):
 
     for index in range(0, len(items), safe_size):
         yield items[index : index + safe_size]
+
+
+def render_progress(
+    *,
+    processed_count: int,
+    total_questions: int,
+    generated_count: int,
+    failed_count: int,
+    current_batch: int,
+    total_batches: int,
+    started_at: float,
+) -> None:
+    remaining_count = max(total_questions - processed_count, 0)
+    ratio = 1.0 if total_questions == 0 else processed_count / total_questions
+    bar_length = 24
+    filled = min(bar_length, int(ratio * bar_length))
+    bar = "#" * filled + "-" * (bar_length - filled)
+    elapsed_seconds = max(time.perf_counter() - started_at, 0.0)
+    rate = processed_count / elapsed_seconds if elapsed_seconds > 0 else 0.0
+    eta_seconds = remaining_count / rate if rate > 0 else None
+
+    line = (
+        f"\r[{bar}] {ratio * 100:6.2f}% "
+        f"{processed_count}/{total_questions} | "
+        f"ok {generated_count} | fail {failed_count} | left {remaining_count} | "
+        f"batch {current_batch}/{total_batches} | "
+        f"elapsed {format_duration(elapsed_seconds)} | "
+        f"eta {format_duration(eta_seconds)}"
+    )
+    sys.stdout.write(line)
+    sys.stdout.flush()
+
+
+def print_progress_message(message: str) -> None:
+    sys.stdout.write("\n")
+    sys.stdout.write(f"{message}\n")
+    sys.stdout.flush()
+
+
+def format_duration(seconds: float | None) -> str:
+    if seconds is None:
+        return "--:--"
+
+    total_seconds = max(int(seconds), 0)
+    hours, remainder = divmod(total_seconds, 3600)
+    minutes, secs = divmod(remainder, 60)
+
+    if hours:
+        return f"{hours:02}:{minutes:02}:{secs:02}"
+
+    return f"{minutes:02}:{secs:02}"
 
 
 if __name__ == "__main__":
