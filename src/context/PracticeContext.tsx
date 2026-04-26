@@ -102,6 +102,7 @@ export function PracticeProvider({
     }
 
     const answeredAt = new Date().toISOString()
+    const isCorrect = question.answerKey === selectedKey
 
     setSession((current) => {
       if (!current || current.answers.some((answer) => answer.questionId === questionId)) {
@@ -115,16 +116,23 @@ export function PracticeProvider({
           {
             questionId,
             selectedKey,
-            isCorrect: question.answerKey === selectedKey,
+            isCorrect,
             answeredAt,
           },
         ],
       }
     })
 
-    if (question.answerKey !== selectedKey) {
+    if (!isCorrect) {
       setMistakeRecords((current) =>
         upsertMistake(current, question, selectedKey, answeredAt),
+      )
+      return
+    }
+
+    if (session?.mode === 'mistakes') {
+      setMistakeRecords((current) =>
+        current.filter((record) => record.questionId !== questionId),
       )
     }
   }

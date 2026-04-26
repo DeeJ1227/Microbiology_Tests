@@ -1,6 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { usePractice } from '../hooks/usePractice'
-import { getPdfHref } from '../lib/practice'
 
 export function MistakesPage() {
   const {
@@ -26,6 +25,11 @@ export function MistakesPage() {
       } => Boolean(item.question),
     )
 
+  const chapterCounts = mistakes.reduce<Record<number, number>>((counts, item) => {
+    counts[item.question.chapterId] = (counts[item.question.chapterId] ?? 0) + 1
+    return counts
+  }, {})
+
   function handleStartMistakePractice() {
     const nextSession = beginMistakePractice()
 
@@ -40,7 +44,7 @@ export function MistakesPage() {
         <section className="panel empty-state">
           <span className="eyebrow">Mistake notebook</span>
           <h1>错题本还是空的</h1>
-          <p>开始做题后，答错的题目会自动记录在这里，方便你在手机上集中复习。</p>
+          <p>做题时答错的题会自动进入这里。这里不展示答案，只作为重新练习的错题池。</p>
           <div className="cta-row">
             <Link className="primary-button" to="/chapters">
               去选章练习
@@ -61,7 +65,7 @@ export function MistakesPage() {
           </div>
           <div className="toolbar-actions">
             <button className="primary-button" onClick={handleStartMistakePractice} type="button">
-              只练错题
+              开始重做错题
             </button>
             <button className="ghost-button" onClick={clearMistakes} type="button">
               清空错题本
@@ -74,9 +78,17 @@ export function MistakesPage() {
             错题数量 <strong>{mistakes.length}</strong>
           </div>
           <div className="summary-pill">
-            适合手机复习 <strong>Yes</strong>
+            覆盖章节 <strong>{Object.keys(chapterCounts).length}</strong>
+          </div>
+          <div className="summary-pill">
+            使用方式 <strong>重做纠错</strong>
           </div>
         </div>
+
+        <p className="scope-note">
+          错题本只保留错题记录，不直接展示标准答案。点击“开始重做错题”后，会按错题池重新做一遍；
+          在错题练习模式中答对的题会自动移出错题本，答错则继续保留。
+        </p>
       </section>
 
       <section className="mistake-grid">
@@ -87,44 +99,30 @@ export function MistakesPage() {
               <span className="chapter-count">错了 {record.wrongCount} 次</span>
             </div>
 
-            <h2 className="mistake-question">{question.prompt}</h2>
+            <h2 className="mistake-question">题号 {question.number}</h2>
 
             <div className="mistake-answer-row">
-              <span className="mistake-answer-pill is-wrong">
-                上次选：{record.lastSelectedKey}
-              </span>
-              <span className="mistake-answer-pill is-correct">
-                正确：{record.correctKey}
+              <span className="mistake-answer-pill">
+                最近一次选择 <strong>{record.lastSelectedKey}</strong>
               </span>
               <span className="mistake-answer-pill">
-                更新时间：
-                {' '}
-                {new Date(record.lastAnsweredAt).toLocaleString('zh-CN', {
-                  month: '2-digit',
-                  day: '2-digit',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                更新时间{' '}
+                <strong>
+                  {new Date(record.lastAnsweredAt).toLocaleString('zh-CN', {
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </strong>
               </span>
             </div>
 
             <p className="mistake-answer-text">
-              正确选项内容：
-              {' '}
-              {question.options.find((option) => option.key === question.answerKey)?.text}
+              这道题已加入错题池。进入错题练习后重新作答，答对会自动移出。
             </p>
 
             <div className="practice-actions">
-              {question.hasFigure ? (
-                <a
-                  className="ghost-button"
-                  href={getPdfHref(question.sourcePdf, question.sourcePage)}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  查看原题图示
-                </a>
-              ) : null}
               <button
                 className="secondary-button"
                 onClick={() => removeMistake(record.questionId)}
