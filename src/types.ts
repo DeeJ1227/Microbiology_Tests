@@ -1,4 +1,5 @@
 export type OptionKey = 'A' | 'B' | 'C' | 'D'
+export type AnswerSelection = OptionKey | 'UNKNOWN'
 
 export interface QuestionOption {
   key: OptionKey
@@ -43,7 +44,7 @@ export interface QuestionBank {
 
 export interface PracticeAnswer {
   questionId: string
-  selectedKey: OptionKey
+  selectedKey: AnswerSelection
   isCorrect: boolean
   answeredAt: string
 }
@@ -63,7 +64,7 @@ export interface PracticeSession {
 export interface MistakeRecord {
   questionId: string
   chapterId: number
-  lastSelectedKey: OptionKey
+  lastSelectedKey: AnswerSelection
   correctKey: OptionKey
   wrongCount: number
   lastAnsweredAt: string

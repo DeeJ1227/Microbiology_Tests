@@ -9,8 +9,8 @@ import {
 } from '../lib/practice'
 import { PracticeContext } from './practiceContextObject'
 import type {
+  AnswerSelection,
   MistakeRecord,
-  OptionKey,
   PracticeSession,
   Question,
   QuestionBank,
@@ -94,7 +94,7 @@ export function PracticeProvider({
     return nextSession
   }
 
-  function recordAnswer(questionId: string, selectedKey: OptionKey) {
+  function recordAnswer(questionId: string, selectedKey: AnswerSelection) {
     const question = questionLookup[questionId]
 
     if (!question) {
@@ -316,7 +316,7 @@ function sanitizeMistakes(
 function upsertMistake(
   records: MistakeRecord[],
   question: Question,
-  selectedKey: OptionKey,
+  selectedKey: AnswerSelection,
   answeredAt: string,
 ): MistakeRecord[] {
   const existing = records.find((record) => record.questionId === question.id)

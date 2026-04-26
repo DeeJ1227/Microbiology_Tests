@@ -1,7 +1,7 @@
 import { createContext } from 'react'
 import type {
+  AnswerSelection,
   MistakeRecord,
-  OptionKey,
   PracticeSession,
   Question,
   QuestionBank,
@@ -16,7 +16,7 @@ export interface PracticeContextValue {
   beginPractice: (chapterIds: number[]) => PracticeSession | null
   beginMistakePractice: () => PracticeSession | null
   restartPractice: () => PracticeSession | null
-  recordAnswer: (questionId: string, selectedKey: OptionKey) => void
+  recordAnswer: (questionId: string, selectedKey: AnswerSelection) => void
   goToIndex: (index: number) => void
   clearSession: () => void
   removeMistake: (questionId: string) => void

@@ -37,10 +37,17 @@ export function PracticePage() {
   )
   const isInMistakes = hasMistake(currentQuestion.id)
   const isIncorrectAnswer = Boolean(answer && !answer.isCorrect)
+  const isUnknownAnswer = answer?.selectedKey === 'UNKNOWN'
 
   function handleOptionClick(optionKey: OptionKey) {
     if (!answer) {
       recordAnswer(currentQuestion.id, optionKey)
+    }
+  }
+
+  function handleUnknownClick() {
+    if (!answer) {
+      recordAnswer(currentQuestion.id, 'UNKNOWN')
     }
   }
 
@@ -127,7 +134,7 @@ export function PracticePage() {
               className={getOptionClassName(
                 option.key,
                 currentQuestion.answerKey,
-                answer?.selectedKey,
+                answer?.selectedKey === 'UNKNOWN' ? undefined : answer?.selectedKey,
               )}
               disabled={Boolean(answer)}
               key={option.key}
@@ -140,12 +147,29 @@ export function PracticePage() {
           ))}
         </div>
 
+        {!answer ? (
+          <div className="practice-actions">
+            <button className="ghost-button" onClick={handleUnknownClick} type="button">
+              不知道
+            </button>
+          </div>
+        ) : null}
+
         <div className={answer ? 'answer-banner is-visible' : 'answer-banner'}>
           {answer ? (
             <>
-              <strong>{answer.isCorrect ? '回答正确' : '回答错误'}</strong>
+              <strong>
+                {isUnknownAnswer
+                  ? '已标记为不知道'
+                  : answer.isCorrect
+                    ? '回答正确'
+                    : '回答错误'}
+              </strong>
               <p>
-                正确答案：{currentQuestion.answerKey}。你选择的是 {answer.selectedKey}。
+                正确答案：{currentQuestion.answerKey}。你选择的是
+                {' '}
+                {isUnknownAnswer ? '不知道' : answer.selectedKey}
+                。
               </p>
               {explanation ? (
                 <div className="explanation-panel">
@@ -167,7 +191,9 @@ export function PracticePage() {
               ) : (
                 <p>这道题暂时还没有生成 AI 解析。</p>
               )}
-              {isIncorrectAnswer ? (
+              {isUnknownAnswer ? (
+                <p>这道题已按未掌握处理，并已加入错题本，后续可在错题练习里重新作答。</p>
+              ) : isIncorrectAnswer ? (
                 <p>这道题已经加入错题本，你可以稍后在手机上单独重练。</p>
               ) : isInMistakes ? (
                 <p>这道题之前已经在错题本中，若不再需要可到错题本页手动移除。</p>

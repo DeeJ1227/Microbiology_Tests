@@ -103,7 +103,7 @@ export function MistakesPage() {
 
             <div className="mistake-answer-row">
               <span className="mistake-answer-pill">
-                最近一次选择 <strong>{record.lastSelectedKey}</strong>
+                最近一次选择 <strong>{record.lastSelectedKey === 'UNKNOWN' ? '不知道' : record.lastSelectedKey}</strong>
               </span>
               <span className="mistake-answer-pill">
                 更新时间{' '}
